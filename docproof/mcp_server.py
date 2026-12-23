@@ -13,7 +13,7 @@ mcp = FastMCP("docproof")
 def extract_facts(text: str, engine: str = "rules") -> dict:
     """Extract suit number, court, parties, dates and naira amounts from a legal
     document. Each fact comes with its source quote; missing facts are 'not found'.
-    engine is 'rules' (offline) or 'gemini'."""
+    engine is 'rules' (offline), 'gemini' (one call) or 'agent' (multi-step)."""
     return extract(text, engine)
 
 

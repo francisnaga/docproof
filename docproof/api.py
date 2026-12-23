@@ -12,7 +12,7 @@ app = FastAPI(title="docproof")
 
 class Document(BaseModel):
     text: str = Field(min_length=1, max_length=MAX_CHARS)
-    engine: str = Field(default="rules", pattern="^(rules|gemini)$")
+    engine: str = Field(default="rules", pattern="^(rules|gemini|agent)$")
 
 
 @app.post("/extract")

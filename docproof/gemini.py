@@ -19,15 +19,17 @@ Each list holds objects {"value": "...", "quote": "..."}.
 """
 
 
-def propose(text: str) -> dict:
+def ask(prompt: str) -> dict:
+    """Send one prompt and return the model's JSON object."""
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise RuntimeError("GEMINI_API_KEY is not set")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
     body = {
-        "contents": [{"parts": [{"text": PROMPT + text + "\n</document>"}]}],
+        "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json"},
     }
+    time.sleep(float(os.getenv("GEMINI_DELAY", "0")))  # stay under free-tier limits
     for attempt in range(4):
         response = httpx.post(url, json=body, headers={"x-goog-api-key": key}, timeout=60)
         if response.status_code not in (429, 500, 503) or attempt == 3:
@@ -39,3 +41,7 @@ def propose(text: str) -> dict:
     if not isinstance(data, dict):
         raise ValueError("model did not return a JSON object")
     return data
+
+
+def propose(text: str) -> dict:
+    return ask(PROMPT + text + "\n</document>")

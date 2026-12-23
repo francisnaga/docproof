@@ -11,6 +11,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python -m evals.run --engine gemini
+      - name: One call
+        run: python -m evals.run --engine gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_DELAY: "13"
+      - name: Agent
+        if: always()
+        run: python -m evals.run --engine agent
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_DELAY: "13"

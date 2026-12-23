@@ -30,6 +30,10 @@ flowchart LR
   D --> G[HTTP API]
 ```
 
+## The agent
+
+With `engine="agent"`, the model chooses each step: run the rules, search the document, propose facts, or finish. It sees what the verifier accepted and rejected, and tries again within a limit of 6 steps. Only verified facts are returned, along with a trace of the steps.
+
 ## Example
 
 Input:
@@ -54,7 +58,8 @@ Output (shortened):
 | Extractor | Documents fully correct | Precision | Recall |
 |---|---|---|---|
 | Rules baseline | 5 / 10 | 97% | 76% |
-| Gemini | not yet measured | | |
+| Gemini, one call | not yet measured | | |
+| Gemini agent | not yet measured | | |
 
 Measured on a small set of invented documents, so these figures say nothing yet about real-world accuracy. See the [evaluation notes](docs/EVALUATION.md).
 
@@ -69,6 +74,7 @@ python -m evals.run           # baseline score, no API key
 | Use | Command |
 |---|---|
 | Score Gemini | `GEMINI_API_KEY=... python -m evals.run --engine gemini` |
+| Score the agent | `GEMINI_API_KEY=... python -m evals.run --engine agent` |
 | MCP server (stdio) | `python -m docproof.mcp_server` |
 | HTTP API | `DOCPROOF_API_KEY=... uvicorn docproof.api:app` |
 
@@ -84,6 +90,7 @@ python -m evals.run           # baseline score, no API key
 
 - [x] Rules baseline, verifier, MCP server, API
 - [ ] Gemini score
-- [ ] Agent loop that re-checks missing or rejected fields
+- [x] Agent loop that re-checks missing or rejected fields
+- [ ] Agent score
 - [ ] Larger and harder test set
 - [ ] Hosted demo

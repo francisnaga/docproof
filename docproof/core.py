@@ -106,6 +106,9 @@ def extract(text: str, engine: str = "rules") -> dict:
     elif engine == "gemini":
         from .gemini import propose
         proposed = propose(text)
+    elif engine == "agent":
+        from .agent import run
+        return run(text)
     else:
-        raise ValueError("engine must be 'rules' or 'gemini'")
+        raise ValueError("engine must be 'rules', 'gemini' or 'agent'")
     return verify(text, proposed)

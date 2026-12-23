@@ -45,7 +45,7 @@ def run(engine="rules", trials=1):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--engine", default="rules", choices=["rules", "gemini"])
+    parser.add_argument("--engine", default="rules", choices=["rules", "gemini", "agent"])
     parser.add_argument("--trials", type=int, default=1)
     parser.add_argument("--min-precision", type=float, default=0.0)
     args = parser.parse_args()
