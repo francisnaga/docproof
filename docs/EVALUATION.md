@@ -28,6 +28,22 @@ How often does an extractor return exactly the facts a document states?
 
 Case 10 marks the limit of quote checking: it catches invented values, not misleading ones.
 
+## Gemini
+
+`gemini-3.1-flash-lite`, one trial each, 24 December 2026 ([run](https://github.com/francisnaga/docproof/actions/runs/51465499766)).
+
+| Method | Documents fully correct | Precision | Recall | Failed cases |
+|---|---|---|---|---|
+| One call | 7 / 10 | 97% | 90% | 01, 07, 09 |
+| Agent | 7 / 10 | 92% | 88% | 04, 07, 09 |
+
+- **04:** the agent kept the titles "Mr." and "Mrs." on names.
+- **07:** an amount written in words. The verifier only accepts digits, so it cannot pass this case.
+- **09:** scan errors in the court name and date.
+- **01:** one call lost the amount. The cause has not been confirmed.
+
+One trial on ten documents cannot separate two methods this close.
+
 ## Reproduce
 
 ```bash
