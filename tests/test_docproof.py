@@ -29,6 +29,20 @@ def test_unsupported_facts_are_rejected(field, value, quote):
     assert result["rejected"] == [{"field": field, "value": value}]
 
 
+def test_amount_in_words():
+    assert extract("Pay one million, two hundred and five thousand naira.")["amounts"][0]["value"] == "1205000"
+
+
+def test_half_read_amount_is_refused():
+    assert extract("A sum of N2.5 million is due.")["amounts"] == "not found"
+
+
+def test_titles_are_removed_from_names():
+    quote = "between Mrs. Grace Etim and Mr. David Okoro"
+    result = verify(quote, {"parties": [{"value": "Mrs. Grace Etim", "quote": quote}]})
+    assert result["parties"][0]["value"] == "Grace Etim"
+
+
 def test_impossible_date_is_ignored():
     assert extract("Signed 31/02/2025.")["dates"] == "not found"
 

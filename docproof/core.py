@@ -18,7 +18,17 @@ _MONTH = "|".join(MONTHS)
 DATE_RE = re.compile(
     rf"\b(?:(\d{{1,2}})(?:st|nd|rd|th)?(?:\s+day\s+of)?\s+({_MONTH}),?\s+(\d{{4}})"
     rf"|(\d{{1,2}})/(\d{{1,2}})/(\d{{4}}))\b", re.I)
-AMOUNT_RE = re.compile(r"(?:₦|\bNGN\s?|\bN(?=\d))\s?(\d[\d,]*(?:\.\d{2})?)")
+# the lookahead refuses half-read figures such as "N2.5 million"
+AMOUNT_RE = re.compile(r"(?:₦|\bNGN\s?|\bN(?=\d))\s?(\d[\d,]*+(?:\.\d{2})?+)(?!\.?\d|\s?(?:million|billion|thousand|[mk]\b))", re.I)
+SMALL = {w: i for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen "
+    "fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+SMALL.update({w: i * 10 for i, w in enumerate(
+    "twenty thirty forty fifty sixty seventy eighty ninety".split(), 2)})
+SCALES = {"thousand": 10**3, "million": 10**6, "billion": 10**9}
+_NUMBER = "|".join(sorted([*SMALL, *SCALES, "hundred"], key=len, reverse=True))
+WORDS_RE = re.compile(rf"\b((?:(?:{_NUMBER}|and)\b[\s,-]*)+)naira\b", re.I)
+TITLE_RE = re.compile(r"^(?:(?:mr|mrs|ms|miss|dr)\b\.?\s*)+", re.I)
 SUIT_RE = re.compile(r"\b(?:SUIT|CHARGE|APPEAL)\s+NO\.?\s*:?\s*([A-Z0-9]+(?:/[A-Z0-9]+)+)", re.I)
 COURT_RE = re.compile(r"^\s*IN THE ((?:[A-Z]+ )*?(?:HIGH COURT|COURT OF APPEAL|MAGISTRATE COURT|SUPREME COURT)[A-Z ]*)", re.M)
 PARTY_RE = re.compile(
@@ -42,8 +52,23 @@ def parse_dates(text: str) -> list[str]:
     return found
 
 
+def _words_to_int(words: str) -> int:
+    total = group = 0
+    for word in re.findall(r"[a-z]+", words.lower()):
+        if word == "hundred":
+            group *= 100
+        elif word in SCALES:
+            total, group = total + group * SCALES[word], 0
+        else:
+            group += SMALL.get(word, 0)
+    return total + group
+
+
 def parse_amounts(text: str) -> list[str]:
-    return [a.replace(",", "").removesuffix(".00") for a in AMOUNT_RE.findall(text)]
+    """Naira amounts written in figures or in words, as plain digit strings."""
+    figures = [a.replace(",", "").removesuffix(".00") for a in AMOUNT_RE.findall(text)]
+    words = [_words_to_int(w) for w in WORDS_RE.findall(text)]
+    return figures + [str(n) for n in words if n]
 
 
 def _supports(field: str, value: str, quote: str) -> bool:
@@ -82,6 +107,10 @@ def verify(text: str, proposed: dict) -> dict:
                 continue
             value = str(item.get("value") or "").strip()
             quote = str(item.get("quote") or "").strip()
+            if field == "parties":
+                value = TITLE_RE.sub("", value)
+            elif field == "amounts":
+                value = value.replace(",", "").removesuffix(".00")
             if value and quote and _squash(quote) in haystack and _supports(field, value, quote):
                 if _squash(value) not in seen:
                     seen.add(_squash(value))
