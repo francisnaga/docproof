@@ -1,41 +1,89 @@
-# docproof
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo-light.svg" alt="docproof" width="360">
+  </picture>
+</p>
 
-Pulls the **suit number, court, parties, dates and naira amounts** out of a legal document. Every fact comes with the line it came from. If the document does not say it, the answer is `not found`.
+<p align="center"><b>Facts from legal documents, each with the line that supports it.</b></p>
+
+<p align="center">
+  <a href="https://github.com/francisnaga/docproof/actions/workflows/ci.yml"><img src="https://github.com/francisnaga/docproof/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/status-prototype-555" alt="Status: prototype">
+</p>
+
+## Overview
+
+Language models can state facts a document never contained. docproof separates **proposing** a fact from **accepting** it: an extractor suggests values with quotes, and a deterministic verifier keeps only those whose quote is in the document and supports the value.
+
+It extracts suit number, court, parties, dates and naira amounts. A field with no supported value is returned as `not found`.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-  A[Document text] --> B[Extractor: rules or Gemini]
-  B --> C[Verifier: is the quote real and does it support the value?]
-  C --> D[Facts + rejected list]
-  D --- E[MCP server]
-  D --- F[HTTP API]
+  A[Document text] --> B[Extractor<br/>rules or Gemini]
+  B -->|value + quote| C[Verifier]
+  C -->|supported| D[Accepted facts]
+  C -->|unsupported| E[Rejected list]
+  D --> F[MCP server]
+  D --> G[HTTP API]
+```
+
+## Example
+
+Input:
+
+```text
+SUIT NO: W/1/2025
+Paid N5,000 on 6 June 2025.
+```
+
+Output (shortened):
+
+```json
+{
+  "suit_number": {"value": "W/1/2025", "quote": "SUIT NO: W/1/2025"},
+  "court": "not found",
+  "amounts": [{"value": "5000", "quote": "Paid N5,000 on 6 June 2025."}]
+}
 ```
 
 ## Results
 
-Rules baseline on 10 invented documents:
+| Extractor | Documents fully correct | Precision | Recall |
+|---|---|---|---|
+| Rules baseline | 5 / 10 | 97% | 76% |
+| Gemini | not yet measured | | |
 
-| Cases fully correct | Precision | Recall |
-|---|---|---|
-| 5/10 | 97% | 76% |
+Measured on a small set of invented documents, so these figures say nothing yet about real-world accuracy. See the [evaluation notes](docs/EVALUATION.md).
 
-Known failures: parties written in prose, amounts in words, scan noise, and a planted false amount (case 10). The verifier proves a value is in the document, **not** that it is the right one. Gemini has not been scored yet.
-
-## Run it
+## Quick start
 
 ```bash
 pip install -r requirements.txt
-python -m pytest
-python -m evals.run                      # no key needed
-GEMINI_API_KEY=... python -m evals.run --engine gemini --trials 3
-python -m docproof.mcp_server            # MCP over stdio
-DOCPROOF_API_KEY=choose-one uvicorn docproof.api:app
+python -m pytest              # code tests
+python -m evals.run           # baseline score, no API key
 ```
 
-To score Gemini from a phone: add a repository secret named `GEMINI_API_KEY`, then run **Actions → Gemini eval**.
+| Use | Command |
+|---|---|
+| Score Gemini | `GEMINI_API_KEY=... python -m evals.run --engine gemini` |
+| MCP server (stdio) | `python -m docproof.mcp_server` |
+| HTTP API | `DOCPROOF_API_KEY=... uvicorn docproof.api:app` |
 
-To add a test case, edit `evals/make_cases.py` and run `python evals/make_cases.py`.
+## Limitations
 
-## Before real use
+- The verifier confirms a value appears in the document, not that it is the right one.
+- The HTTP mode of the MCP server has no authentication.
+- There are no user accounts or rate limits, and OCR input is barely tested.
+- A person must check results before relying on them.
+- Do not send real client documents to the Gemini free tier.
 
-This is a prototype. It still needs user accounts, rate limits, private logging, authentication on the HTTP MCP server, OCR testing on real layouts, and a person checking the results. Do not send real client documents to the Gemini free tier.
+## Roadmap
+
+- [x] Rules baseline, verifier, MCP server, API
+- [ ] Gemini score
+- [ ] Agent loop that re-checks missing or rejected fields
+- [ ] Larger and harder test set
+- [ ] Hosted demo
