@@ -30,14 +30,14 @@ def ask(prompt: str) -> dict:
         "generationConfig": {"responseMimeType": "application/json"},
     }
     time.sleep(float(os.getenv("GEMINI_DELAY", "0")))  # stay under free-tier limits
-    for attempt in range(4):
+    for attempt in range(3):
         try:
-            response = httpx.post(url, json=body, headers={"x-goog-api-key": key}, timeout=180)
+            response = httpx.post(url, json=body, headers={"x-goog-api-key": key}, timeout=60)
         except httpx.TransportError:  # slow reply or dropped connection
-            if attempt == 3:
+            if attempt == 2:
                 raise
         else:
-            if response.status_code not in (429, 500, 502, 503, 504) or attempt == 3:
+            if response.status_code not in (429, 500, 502, 503, 504) or attempt == 2:
                 break
         time.sleep(15 * (attempt + 1))
     response.raise_for_status()

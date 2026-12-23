@@ -1,6 +1,7 @@
 """Score an extractor: python -m evals.run [--engine gemini] [--trials 3] [--min-precision 0.9]"""
 import argparse
 import json
+import time
 from pathlib import Path
 
 from docproof.core import MANY, SINGLE, extract
@@ -17,17 +18,24 @@ def values(result, field):
 
 
 def run(engine="rules", trials=1):
-    right = wrong = missed = passed = total = errors = 0
+    right = wrong = missed = passed = total = errors = streak = 0
     for path in sorted(CASES.glob("*.txt")):
         text = path.read_text(encoding="utf-8")
         expected = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
         for _ in range(trials):
+            if streak >= 3:  # the service is down or misconfigured; stop wasting time
+                errors += 1
+                continue
+            started = time.monotonic()
             try:
                 result = extract(text, engine)
             except Exception as error:  # one bad request must not lose the whole run
                 errors += 1
-                print(f"ERROR {path.stem}: {type(error).__name__}", flush=True)
+                streak += 1
+                status = getattr(getattr(error, "response", None), "status_code", "")
+                print(f"ERROR {path.stem}: {type(error).__name__} {status}", flush=True)
                 continue
+            streak = 0
             problems = []
             for field in SINGLE + MANY:
                 got = values(result, field)
@@ -39,7 +47,7 @@ def run(engine="rules", trials=1):
                     problems.append(f"{field}: extra={sorted(got - want)} missing={sorted(want - got)}")
             total += 1
             passed += not problems
-            print(f"{'PASS' if not problems else 'FAIL'} {path.stem}", flush=True)
+            print(f"{'PASS' if not problems else 'FAIL'} {path.stem} ({time.monotonic() - started:.0f}s)", flush=True)
             for problem in problems:
                 print(f"     {problem}")
     precision = right / (right + wrong) if right + wrong else float(not errors)

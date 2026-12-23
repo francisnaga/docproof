@@ -61,6 +61,8 @@ python -m docproof.mcp_server          # use it from an MCP client
 DOCPROOF_API_KEY=... uvicorn docproof.api:app
 ```
 
+The GitHub eval runs on `gemini-3.1-flash-lite`.
+
 ## What it can't do yet
 
 - A quote proves a line exists, not that it is the right line. One test document plants a false amount, and the rules fall for it.

@@ -5,6 +5,10 @@ permissions:
 jobs:
   eval:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GEMINI_MODEL: gemini-3.1-flash-lite
+      PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,7 +21,6 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_DELAY: "13"
       - name: Agent
-        if: always()
         run: python -m evals.run --engine agent
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
