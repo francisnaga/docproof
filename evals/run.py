@@ -17,12 +17,17 @@ def values(result, field):
 
 
 def run(engine="rules", trials=1):
-    right = wrong = missed = passed = total = 0
+    right = wrong = missed = passed = total = errors = 0
     for path in sorted(CASES.glob("*.txt")):
         text = path.read_text(encoding="utf-8")
         expected = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
         for _ in range(trials):
-            result = extract(text, engine)
+            try:
+                result = extract(text, engine)
+            except Exception as error:  # one bad request must not lose the whole run
+                errors += 1
+                print(f"ERROR {path.stem}: {type(error).__name__}", flush=True)
+                continue
             problems = []
             for field in SINGLE + MANY:
                 got = values(result, field)
@@ -34,13 +39,15 @@ def run(engine="rules", trials=1):
                     problems.append(f"{field}: extra={sorted(got - want)} missing={sorted(want - got)}")
             total += 1
             passed += not problems
-            print(f"{'PASS' if not problems else 'FAIL'} {path.stem}")
+            print(f"{'PASS' if not problems else 'FAIL'} {path.stem}", flush=True)
             for problem in problems:
                 print(f"     {problem}")
-    precision = right / (right + wrong) if right + wrong else 1.0
+    precision = right / (right + wrong) if right + wrong else float(not errors)
     recall = right / (right + missed) if right + missed else 1.0
-    print(f"\nengine={engine}  cases passed={passed}/{total}  precision={precision:.0%}  recall={recall:.0%}")
-    return precision, recall
+    print(f"\nengine={engine}  cases passed={passed}/{total}  precision={precision:.0%}  recall={recall:.0%}  errors={errors}")
+    if errors:
+        print("Incomplete run: do not report these figures.")
+    return (precision if not errors else -1.0), recall
 
 
 if __name__ == "__main__":
