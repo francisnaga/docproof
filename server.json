@@ -1,0 +1,9 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.francisnaga/docproof",
+  "title": "docproof",
+  "description": "Prototype: facts from Nigerian legal documents, each with its source line. Rules-based.",
+  "repository": {"url": "https://github.com/francisnaga/docproof", "source": "github"},
+  "version": "0.1.0",
+  "remotes": [{"type": "streamable-http", "url": "https://docproof-mcp.francisnaga.site/mcp"}]
+}
