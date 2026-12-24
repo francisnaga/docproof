@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center">Reads a legal document. Shows its working.</p>
+<p align="center">Reads a legal document. Shows its working.<br><a href="https://docproof.francisnaga.site">docproof.francisnaga.site</a></p>
 
 <p align="center"><a href="https://github.com/francisnaga/docproof/actions/workflows/ci.yml"><img src="https://github.com/francisnaga/docproof/actions/workflows/ci.yml/badge.svg" alt="CI status"></a></p>
 
