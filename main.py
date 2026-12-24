@@ -9,6 +9,8 @@ from starlette.responses import PlainTextResponse, RedirectResponse
 
 from docproof.core import extract
 
+import utils.transport
+import utils.session
 SITE = "https://docproof.francisnaga.site"
 
 mcp = FastMCP(

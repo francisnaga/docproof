@@ -54,6 +54,8 @@ The agent picks its own next step: run the pattern rules, search the text, sugge
 
 Gemini figures: `gemini-3.1-flash-lite`, one trial each, 24 December 2026. The agent is one document ahead and several times slower. That gap is too small to call a win.
 
+The table covers the first 12 documents. A first try on real judgment excerpts missed every suit number, so the rules were fixed and three cases added; the rules now pass 8 of 15. Gemini has not been rerun.
+
 The fixes behind these scores were made after seeing the failures, on a small set of invented documents. Read the numbers that way. [What failed and why](docs/EVALUATION.md).
 
 Project page source: [`site/`](site). Rebuild it with `python site/build.py`.

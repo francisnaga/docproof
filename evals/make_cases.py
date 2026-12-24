@@ -71,6 +71,25 @@ from Miss Amaka Obi on 9th January 2026.
     case("12_titles_and_words", """NOTICE TO PAY
 Mr. Sani Bala owes twenty-five thousand naira for goods delivered on 30/09/2025.
 """, parties=["Sani Bala"], dates=["2025-09-30"], amounts=["25000"]),
+    # 13 to 15 copy writing styles that the rules missed on real judgment excerpts
+    case("13_report_heading", """In The Supreme Court of Nigeria
+On Friday, the 9th day of May 1986
+SC 512/1984
+Between
+K. L. Danjuma
+......
+Appellant
+And
+Northfield Traders Ltd
+.......
+Respondent
+""", "SC 512/1984", "Supreme Court of Nigeria", ["K. L. Danjuma", "Northfield Traders Ltd"], ["1986-05-09"]),
+    case("14_suit_number_label", """Suit Number:CA/E/77/2018
+Judgment was entered on March 14, 2017 for N4,200,000.00 owed under an agreement dated 3/8/15.
+""", "CA/E/77/2018", dates=["2017-03-14", "2015-08-03"], amounts=["4200000"]),
+    case("15_short_year", """Suit Number:SC.61/1997
+The action was instituted on 7/2/95 to recover N18,400.00.
+""", "SC.61/1997", dates=["1995-02-07"], amounts=["18400"]),
 ]
 
 if __name__ == "__main__":

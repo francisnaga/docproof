@@ -16,8 +16,9 @@ MONTHS = {m: i for i, m in enumerate(
     "november december".split(), 1)}
 _MONTH = "|".join(MONTHS)
 DATE_RE = re.compile(
-    rf"\b(?:(\d{{1,2}})(?:st|nd|rd|th)?(?:\s+day\s+of)?\s+({_MONTH}),?\s+(\d{{4}})"
-    rf"|(\d{{1,2}})/(\d{{1,2}})/(\d{{4}}))\b", re.I)
+    rf"\b(?:(?P<d>\d{{1,2}})(?:st|nd|rd|th)?(?:\s+day\s+of)?\s+(?P<m>{_MONTH}),?\s+(?P<y>\d{{4}})"
+    rf"|(?P<m2>{_MONTH})\s+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?,?\s+(?P<y2>\d{{4}})"
+    rf"|(?P<d3>\d{{1,2}})/(?P<m3>\d{{1,2}})/(?P<y3>\d{{4}}|\d{{2}}))\b", re.I)
 # the lookahead refuses half-read figures such as "N2.5 million"
 AMOUNT_RE = re.compile(r"(?:₦|\bNGN\s?|\bN(?=\d))\s?(\d[\d,]*+(?:\.\d{2})?+)(?!\.?\d|\s?(?:million|billion|thousand|[mk]\b))", re.I)
 SMALL = {w: i for i, w in enumerate(
@@ -29,11 +30,20 @@ SCALES = {"thousand": 10**3, "million": 10**6, "billion": 10**9}
 _NUMBER = "|".join(sorted([*SMALL, *SCALES, "hundred"], key=len, reverse=True))
 WORDS_RE = re.compile(rf"\b((?:(?:{_NUMBER}|and)\b[\s,-]*)+)naira\b", re.I)
 TITLE_RE = re.compile(r"^(?:(?:mr|mrs|ms|miss|dr)\b\.?\s*)+", re.I)
-SUIT_RE = re.compile(r"\b(?:SUIT|CHARGE|APPEAL)\s+NO\.?\s*:?\s*([A-Z0-9]+(?:/[A-Z0-9]+)+)", re.I)
-COURT_RE = re.compile(r"^\s*IN THE ((?:[A-Z]+ )*?(?:HIGH COURT|COURT OF APPEAL|MAGISTRATE COURT|SUPREME COURT)[A-Z ]*)", re.M)
+# "SC.22/2002", "SC 200/1986", "CA/K/119/2014", "W/145/2025"
+_REF = r"(?:(?:SC|CA)(?:\.[ \t]?|[ \t])[A-Z0-9]+(?:/[A-Z0-9]+)*/[A-Z0-9]+|[A-Z0-9]+(?:/[A-Z0-9]+)+)"
+# either after a label, or an appeal-court number alone on its line
+SUIT_RE = re.compile(
+    rf"(?:\b(?:SUIT|CHARGE|APPEAL)[ \t]+(?:NO|NUMBER)\b\.?[ \t]*:?[ \t]*({_REF})"
+    r"|^[ \t]*((?:SC|CA)(?:\.[ \t]?|[ \t]|/)(?:[A-Z]{1,3}/)?\d+[A-Z]?/(?:19|20)\d{2})[ \t]*$)", re.I | re.M)
+# the court must end its line (or meet a comma), so running prose is not taken for a heading
+COURT_RE = re.compile(
+    r"^[ \t]*IN THE ((?:[A-Z]+ )*?(?:HIGH COURT|COURT OF APPEAL|MAGISTRATE COURT|SUPREME COURT)"
+    r"(?: OF [A-Z]+(?: [A-Z]+)*?)?)[ \t]*(?=,|$)", re.M | re.I)
+# name, leader dots and role may sit on one line or on three
 PARTY_RE = re.compile(
-    r"^\s*([A-Z][A-Za-z.&' -]+?)\s*(?:\.{2,}|…+|-{3,})\s*"
-    r"(?:CLAIMANT|DEFENDANT|APPELLANT|RESPONDENT|APPLICANT)S?\b", re.M)
+    r"^[ \t]*([A-Z][A-Za-z.&' -]+?)\s*(?:\.{2,}|…+|-{3,})\s*"
+    r"(?i:CLAIMANT|DEFENDANT|APPELLANT|RESPONDENT|APPLICANT)(?i:S)?\b", re.M)
 
 
 def _squash(text: str) -> str:
@@ -43,12 +53,18 @@ def _squash(text: str) -> str:
 def parse_dates(text: str) -> list[str]:
     """Every valid date in text, as YYYY-MM-DD. Numeric dates are day/month/year."""
     found = []
-    for d, month, y, d2, m2, y2 in DATE_RE.findall(text):
+    for match in DATE_RE.finditer(text):
+        day = match["d"] or match["d2"] or match["d3"]
+        month = match["m"] or match["m2"]
+        year = match["y"] or match["y2"] or match["y3"]
+        number = MONTHS[month.lower()] if month else int(match["m3"])
+        full = int(year)
+        if len(year) == 2:  # "5/4/90": not later than this year, otherwise last century
+            full += 2000 if full <= date.today().year % 100 else 1900
         try:
-            value = date(int(y), MONTHS[month.lower()], int(d)) if d else date(int(y2), int(m2), int(d2))
+            found.append(date(full, number, int(day)).isoformat())
         except ValueError:
             continue
-        found.append(value.isoformat())
     return found
 
 
@@ -87,9 +103,9 @@ def propose_by_rules(text: str) -> dict:
         return [{"value": v, "quote": line} for line in lines for v in finder(line)]
 
     return {
-        "suit_number": facts("suit_number", SUIT_RE.findall),
+        "suit_number": facts("suit_number", lambda s: [a or b for a, b in SUIT_RE.findall(s)]),
         "court": facts("court", lambda s: [c.strip() for c in COURT_RE.findall(s)]),
-        "parties": facts("parties", PARTY_RE.findall),
+        "parties": [{"value": m[1], "quote": m[0].strip()} for m in PARTY_RE.finditer(text)],
         "dates": facts("dates", parse_dates),
         "amounts": facts("amounts", parse_amounts),
     }
