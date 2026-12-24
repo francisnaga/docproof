@@ -52,6 +52,8 @@ Gemini figures: `gemini-3.1-flash-lite`, one trial each, 24 December 2026. The a
 
 The fixes behind these scores were made after seeing the failures, on a small set of invented documents. Read the numbers that way. [What failed and why](docs/EVALUATION.md).
 
+Project page source: [`site/`](site). Rebuild it with `python site/build.py`.
+
 ## Run it
 
 ```bash
