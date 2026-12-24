@@ -68,3 +68,11 @@ def test_mcp_tool():
             return (await client.call_tool("extract_facts", {"text": DOC})).data
 
     assert asyncio.run(call())["suit_number"]["value"] == "W/1/2025"
+
+
+def test_court_in_running_prose_is_not_a_heading():
+    assert extract("In the High Court the claimant gave evidence.")["court"] == "not found"
+
+
+def test_reference_alone_is_not_a_suit_number():
+    assert extract("ADM/22/07")["suit_number"] == "not found"

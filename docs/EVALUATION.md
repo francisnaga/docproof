@@ -58,6 +58,21 @@ Changes: the verifier reads amounts written in words, drops titles from names an
 
 Cases 04 and 07 now pass for Gemini, but they are the cases the fixes were made for, so they do not show the fixes generalise. Scan errors (09) remain unsolved.
 
+## First contact with real text
+
+On 24 December 2026 the pattern rules were run on five short excerpts from real judgments, as shown in web search results. The excerpts are not stored here.
+
+| Detail | Before | After fixes |
+|---|---|---|
+| Suit numbers | 0 of 4 | 4 of 4 |
+| Dates | 3 of 6 | 6 of 6 |
+| Naira amounts | 3 of 3 | 3 of 3 |
+| Court and parties, in the two excerpts with headings | missed | found |
+
+The fixes were written against these same excerpts, so the "after" column does not show they generalise. It is not a test of full judgments, and Gemini was not run on them.
+
+Cases 13 to 15 are invented documents in the same writing styles, added to stop these misses coming back. With them the rules score 8 / 15 (98% precision, 80% recall). The Gemini figures above cover cases 1 to 12 only.
+
 ## Reproduce
 
 ```bash
