@@ -9,7 +9,10 @@
 <meta property="og:description" content="Reads a legal document. Shows its working.">
 <meta property="og:url" content="https://docproof.francisnaga.site">
 <meta property="og:type" content="website">
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:image" content="https://docproof.francisnaga.site/icon.png">
 <style>
 :root{--bg:#0A0A0A;--panel:#121212;--ink:#F2F1ED;--mute:#96938C;--line:#262624;--blue:#4D7FFF;
 --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -17,7 +20,10 @@
 body{background:var(--bg);color:var(--ink);font:16px/1.65 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .wrap{max-width:720px;margin:0 auto;padding:0 22px}
 header{display:flex;justify-content:space-between;align-items:center;padding-top:26px}
-header svg{width:132px;height:auto;display:block}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:38px;height:38px;border:1px solid var(--line);border-radius:9px}
+.brand svg{width:124px;height:auto;display:block}
+footer img{width:22px;height:22px;border-radius:5px;vertical-align:middle;margin-right:8px}
 a{color:var(--ink);text-underline-offset:4px;text-decoration-color:var(--blue)}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 h1{font:600 clamp(2.2rem,8vw,3.4rem)/1.1 "Crimson Text","Iowan Old Style",Georgia,serif;margin:64px 0 20px}
@@ -42,7 +48,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;margin-top:44px}
 </head>
 <body>
 <div class="wrap">
-<header>__LOGO__<a class="small" href="https://github.com/francisnaga/docproof">Source</a></header>
+<header><div class="brand"><img src="icon.svg" alt="">__LOGO__</div><a class="small" href="https://github.com/francisnaga/docproof">Source</a></header>
 <main>
 <h1>Reads a legal document. Shows its working.</h1>
 <p>Suit number, court, parties, dates and naira amounts, each with the line it came from. No line, no fact.</p>
@@ -111,7 +117,7 @@ python -m docproof.mcp_server</pre>
 </ul>
 </section>
 </main>
-<footer class="small mute">Built by <a href="https://francisnaga.site">Naga</a>, with AI assistance.</footer>
+<footer class="small mute"><img src="icon.svg" alt="">Built by <a href="https://francisnaga.site">Naga</a>, with AI assistance.</footer>
 </div>
 <script>
 const samples = __DATA__;

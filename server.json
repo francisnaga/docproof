@@ -4,6 +4,8 @@
   "title": "docproof",
   "description": "Prototype: facts from Nigerian legal documents, each with its source line. Rules-based.",
   "repository": {"url": "https://github.com/francisnaga/docproof", "source": "github"},
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "websiteUrl": "https://docproof.francisnaga.site",
+  "icons": [{"src": "https://docproof.francisnaga.site/icon.png", "mimeType": "image/png", "sizes": ["512x512"]}],
   "remotes": [{"type": "streamable-http", "url": "https://docproof-mcp.francisnaga.site/mcp"}]
 }

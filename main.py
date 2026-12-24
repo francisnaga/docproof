@@ -3,12 +3,19 @@
 Run locally: uvicorn main:app   (MCP endpoint: /mcp)
 """
 from fastmcp import FastMCP
+from mcp.types import Icon
 from starlette.requests import Request
-from starlette.responses import PlainTextResponse
+from starlette.responses import PlainTextResponse, RedirectResponse
 
 from docproof.core import extract
 
-mcp = FastMCP("docproof")
+SITE = "https://docproof.francisnaga.site"
+
+mcp = FastMCP(
+    "docproof",
+    website_url=SITE,
+    icons=[Icon(src=f"{SITE}/icon.png", mimeType="image/png", sizes=["512x512"])],
+)
 
 
 @mcp.tool(annotations={"title": "Extract document facts", "readOnlyHint": True, "openWorldHint": False})
@@ -28,6 +35,11 @@ async def home(request: Request):
         "Use invented or public text only.\n"
         "About: https://docproof.francisnaga.site\n"
     )
+
+
+@mcp.custom_route("/favicon.ico", methods=["GET"])
+async def favicon(request: Request):
+    return RedirectResponse(f"{SITE}/favicon.ico")
 
 
 app = mcp.http_app(path="/mcp", stateless_http=True)
