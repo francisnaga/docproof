@@ -67,6 +67,8 @@ DOCPROOF_API_KEY=... uvicorn docproof.api:app
 
 The GitHub eval runs on `gemini-3.1-flash-lite`.
 
+`main.py` is the version meant for public hosting. It offers the pattern rules only, so it holds no API key. It has no login or rate limit of its own.
+
 ## What it can't do yet
 
 - A quote proves a line exists, not that it is the right line. One test document plants a false amount, and the rules fall for it.
