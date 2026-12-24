@@ -44,13 +44,13 @@ The agent picks its own next step: run the pattern rules, search the text, sugge
 
 | Method | Fully correct | Precision | Recall |
 |---|---|---|---|
-| Pattern rules | 5 of 10 | 97% | 76% |
-| Gemini, one call | 7 of 10 | 97% | 90% |
-| Gemini agent | 7 of 10 | 92% | 88% |
+| Pattern rules | 5 of 12 | 97% | 75% |
+| Gemini, one call | 10 of 12 | 98% | 94% |
+| Gemini agent | 11 of 12 | 98% | 96% |
 
-Gemini figures: `gemini-3.1-flash-lite`, one trial each, 24 December 2026. The agent did not beat a single call. It was slower and slightly less precise.
+Gemini figures: `gemini-3.1-flash-lite`, one trial each, 24 December 2026. The agent is one document ahead and several times slower. That gap is too small to call a win.
 
-Ten invented documents is a small test. Read the numbers that way. [What failed and why](docs/EVALUATION.md).
+The fixes behind these scores were made after seeing the failures, on a small set of invented documents. Read the numbers that way. [What failed and why](docs/EVALUATION.md).
 
 ## Run it
 
@@ -75,7 +75,7 @@ The GitHub eval runs on `gemini-3.1-flash-lite`.
 
 ## Next
 
-1. Fix the failures both Gemini methods share, then make the agent earn its extra requests.
+1. Repeat trials, to see whether the agent's lead holds.
 2. Harder documents, including real scan errors.
 3. A demo you can try in the browser.
 

@@ -6,7 +6,7 @@ How often does an extractor return exactly the facts a document states?
 
 ## Data
 
-10 invented documents in `evals/cases`, each with a hand-specified answer file. They cover a writ, judgment, appeal, charge sheet, tenancy agreement, demand notice, receipt and letters. The set was written by the project's authors with AI assistance, so it is not an independent benchmark.
+12 invented documents in `evals/cases`, each with a hand-specified answer file. They cover a writ, judgment, appeal, charge sheet, tenancy agreement, demand notice, receipt and letters. The set was written by the project's authors with AI assistance, so it is not an independent benchmark.
 
 ## Metrics
 
@@ -14,7 +14,9 @@ How often does an extractor return exactly the facts a document states?
 - **Precision:** share of returned values that are correct.
 - **Recall:** share of expected values that were returned.
 
-## Baseline: regular expressions
+## First round (10 documents)
+
+### Baseline: regular expressions
 
 5 / 10 documents, 97% precision, 76% recall.
 
@@ -43,6 +45,18 @@ Case 10 marks the limit of quote checking: it catches invented values, not misle
 - **01:** one call lost the amount. The cause has not been confirmed.
 
 One trial on ten documents cannot separate two methods this close.
+
+## Second round (12 documents)
+
+Changes: the verifier reads amounts written in words, drops titles from names and refuses half-read figures. Cases 11 and 12 were added with these changes ([run](https://github.com/francisnaga/docproof/actions/runs/51468479926)).
+
+| Method | Documents fully correct | Precision | Recall | Failed cases |
+|---|---|---|---|---|
+| Pattern rules | 5 / 12 | 97% | 75% | 04, 07, 08, 09, 10, 11, 12 |
+| Gemini, one call | 10 / 12 | 98% | 94% | 09, 12 |
+| Gemini agent | 11 / 12 | 98% | 96% | 09 |
+
+Cases 04 and 07 now pass for Gemini, but they are the cases the fixes were made for, so they do not show the fixes generalise. Scan errors (09) remain unsolved.
 
 ## Reproduce
 
