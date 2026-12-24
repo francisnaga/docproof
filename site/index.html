@@ -47,7 +47,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;margin-top:44px}
 <main>
 <h1>Reads a legal document. Shows its working.</h1>
 <p>Suit number, court, parties, dates and naira amounts, each with the line it came from. No line, no fact.</p>
-<p class="mute small" style="margin-top:12px">A prototype. It is not yet a hosted service.</p>
+<p class="mute small" style="margin-top:12px">A prototype. The hosted version is the basic one.</p>
 
 <section>
 <h2>How it works</h2>
@@ -84,6 +84,13 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;margin-top:44px}
 <tr><td>Gemini agent</td><td>11 of 12</td></tr>
 </table>
 <p class="mute small">gemini-3.1-flash-lite, one trial, 24 December 2026. Invented documents, and some fixes came after seeing failures. One document is too small a lead to call. <a href="https://github.com/francisnaga/docproof/blob/main/docs/EVALUATION.md">The full notes</a>.</p>
+</section>
+
+<section>
+<h2>Connect to it</h2>
+<p>Add this address to an MCP client:</p>
+<pre style="margin-top:12px">https://docproof-mcp.vercel.app/mcp</pre>
+<p class="mute small" style="margin-top:14px">The basic version: pattern rules only, not the agent. Send invented or public text only.</p>
 </section>
 
 <section>

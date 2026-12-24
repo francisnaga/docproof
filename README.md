@@ -67,7 +67,7 @@ DOCPROOF_API_KEY=... uvicorn docproof.api:app
 
 The GitHub eval runs on `gemini-3.1-flash-lite`.
 
-`main.py` is the version meant for public hosting. It offers the pattern rules only, so it holds no API key. It has no login or rate limit of its own.
+Public MCP address: `https://docproof-mcp.vercel.app/mcp`. It runs `main.py`. It offers the pattern rules only, so it holds no API key. It has no login or rate limit of its own.
 
 ## What it can't do yet
 
