@@ -3,6 +3,8 @@
 Run locally: uvicorn main:app   (MCP endpoint: /mcp)
 """
 from fastmcp import FastMCP
+from starlette.requests import Request
+from starlette.responses import PlainTextResponse
 
 from docproof.core import extract
 
@@ -16,6 +18,16 @@ def extract_facts(text: str) -> dict:
     missing facts are 'not found'. Prototype: send invented or public text only,
     and have a person check the result."""
     return extract(text, "rules")
+
+
+@mcp.custom_route("/", methods=["GET"])
+async def home(request: Request):
+    return PlainTextResponse(
+        "docproof MCP server (basic: pattern rules only).\n"
+        "Add this address plus /mcp to your MCP client.\n"
+        "Use invented or public text only.\n"
+        "About: https://docproof.francisnaga.site\n"
+    )
 
 
 app = mcp.http_app(path="/mcp", stateless_http=True)
