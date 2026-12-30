@@ -6,8 +6,6 @@ from pathlib import Path
 
 from docproof.core import MANY, SINGLE, extract
 
-import utils.transport
-import utils.session
 CASES = Path(__file__).parent / "cases"
 
 
